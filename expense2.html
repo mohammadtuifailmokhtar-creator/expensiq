@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Expense F | Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+if(!localStorage.getItem("currentUser")){
+location.href="index.html";
+}
+</script>
+
+<style>
+
+:root{
+--primary:#6366f1;
+--secondary:#22c55e;
+--danger:#ef4444;
+--bg:#eef2ff;
+--card:#ffffff;
+}
+
+*{
+box-sizing:border-box;
+font-family:Poppins;
+}
+
+body{
+margin:0;
+background:#f1f5ff;
+background-image:
+radial-gradient(circle at 20% 20%, rgba(99,102,241,0.08) 0%, transparent 40%),
+radial-gradient(circle at 80% 30%, rgba(99,102,241,0.08) 0%, transparent 40%),
+radial-gradient(circle at 50% 80%, rgba(99,102,241,0.06) 0%, transparent 40%);
+}
+
+@keyframes bgMove{
+0%{background-position:0% 50%}
+50%{background-position:100% 50%}
+100%{background-position:0% 50%}
+}
+
+header{
+background:#6366f1;
+color:#fff;
+padding:16px 20px;
+display:flex;
+align-items:center;
+gap:15px;
+box-shadow:0 8px 20px rgba(0,0,0,.15);
+border-bottom-left-radius:20px;
+border-bottom-right-radius:20px;
+}
+
+#menuBtn{
+font-size:24px;
+cursor:pointer;
+}
+
+.menu{
+display:none;
+flex-direction:column;
+background:#fff;
+}
+
+.menu button{
+padding:16px;
+border:none;
+background:none;
+text-align:left;
+cursor:pointer;
+}
+
+.menu button:hover{
+background:var(--primary);
+color:#fff;
+}
+
+.main{
+padding:22px;
+}
+
+.page{
+display:none;
+opacity:0;
+transform:translateY(10px);
+transition:0.4s;
+}
+
+.page.active{
+display:block;
+opacity:1;
+transform:translateY(0);
+}
+
+.page.active{
+display:block;
+}
+
+.card{
+background:rgba(255,255,255,0.7);
+backdrop-filter:blur(12px);
+border-radius:20px;
+padding:22px;
+box-shadow:0 20px 40px rgba(0,0,0,0.1);
+border:1px solid rgba(255,255,255,0.6);
+margin-bottom:20px;
+transition:0.3s;
+overflow:hidden;
+}
+
+.card:hover{
+transform:translateY(-5px);
+box-shadow:0 25px 50px rgba(0,0,0,0.15);
+}
+input,select{
+width:100%;
+padding:14px;
+margin-top:12px;
+border-radius:14px;
+border:1px solid #e5e7eb;
+background:#f9fafb;
+transition:.2s;
+}
+
+input:focus,select:focus{
+outline:none;
+border:1px solid #6366f1;
+box-shadow:0 0 0 3px rgba(99,102,241,0.2);
+}
+
+button.action{
+background:linear-gradient(135deg,#6366f1,#4f46e5);
+color:white;
+padding:12px 18px;
+border-radius:12px;
+border:none;
+font-weight:600;
+cursor:pointer;
+transition:0.25s;
+box-shadow:0 8px 18px rgba(99,102,241,0.3);
+}
+
+button.action:hover{
+transform:translateY(-2px);
+box-shadow:0 12px 25px rgba(99,102,241,0.4);
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:14px;
+margin-top:22px;
+}
+
+.stat{
+color:white;
+padding:16px;
+border-radius:18px;
+text-align:center;
+font-weight:600;
+box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+.stat:nth-child(1){
+background:linear-gradient(135deg,#6366f1,#4f46e5);
+}
+
+.stat:nth-child(2){
+background:linear-gradient(135deg,#22c55e,#16a34a);
+}
+
+.stat:nth-child(3){
+background:linear-gradient(135deg,#f59e0b,#ea580c);
+}
+
+.stat:nth-child(4){
+background:linear-gradient(135deg,#06b6d4,#0891b2);
+}
+
+.stat:hover{
+background:#eef2ff;
+transform:scale(1.03);
+}
+.chart-box{
+max-width:320px;
+margin:auto;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+text-align:left;
+}
+
+tr:hover{
+background:#f1f5ff;
+}
+
+body.dark{
+--bg:#0f172a;
+background:#0f172a;
+}
+
+body.dark .card,body.dark .menu{
+background:#020617;
+color:#e5e7eb;
+}
+
+.small-btn{
+margin-top:10px;
+padding:10px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+}
+
+.footer-box{
+position:fixed;
+bottom:10px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(255,255,255,0.6);
+backdrop-filter:blur(8px);
+padding:8px 20px;
+border-radius:12px;
+font-size:12px;
+text-align:center;
+color:black;
+font-weight:bold;
+box-shadow:0 4px 10px rgba(0,0,0,0.2);
+}
+.welcome-box{
+position:fixed;
+top:20px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(255,255,255,0.6);
+backdrop-filter:blur(10px);
+padding:14px 28px;
+border-radius:14px;
+font-weight:bold;
+color:black;
+box-shadow:0 6px 18px rgba(0,0,0,0.2);
+text-align:center;
+animation:welcomeMove 10s forwards;
+z-index:999;
+}
+
+@keyframes welcomeMove{
+0%{opacity:0;top:40px}
+10%{opacity:1}
+80%{opacity:1}
+100%{opacity:0;top:-60px}
+}
+.charts-container{
+display:flex;
+gap:40px;
+justify-content:center;
+align-items:center;
+flex-wrap:wrap;
+}
+
+.chart-box{
+width:320px;
+text-align:center;
+}
+
+.chart-box h4{
+margin-bottom:10px;
+font-weight:bold;
+}
+.popup{
+position:fixed;
+top:60px;
+left:50%;
+transform:translateX(-50%);
+background:rgba(255,255,255,0.7);
+backdrop-filter:blur(10px);
+padding:14px 28px;
+border-radius:14px;
+font-weight:bold;
+color:black;
+box-shadow:0 6px 18px rgba(0,0,0,0.2);
+text-align:center;
+z-index:1000;
+animation:popupMove 4s forwards;
+}
+
+@keyframes popupMove{
+0%{opacity:0;top:80px}
+10%{opacity:1}
+80%{opacity:1}
+100%{opacity:0;top:10px}
+}
+
+::-webkit-scrollbar{
+width:8px;
+}
+
+::-webkit-scrollbar-track{
+background:#e5e7eb;
+}
+
+::-webkit-scrollbar-thumb{
+background:#6366f1;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+<span id="menuBtn">☰</span>
+
+<h3>Hi, <span id="uname"></span> 👋</h3>
+
+<button id="themeBtn" style="margin-left:auto">🌙</button>
+
+</header>
+<div id="welcomeBox" class="welcome-box">
+<span id="welcomeText"></span>
+</div>
+<div id="popupMsg" class="popup" style="display:none;"></div>
+
+<div class="menu" id="menu">
+
+<button data-page="dash">🏠 Dashboard</button>
+
+<button data-page="history">📜 History</button>
+
+<button data-page="budget">💰 Budget</button>
+
+<button data-page="about">ℹ️ About</button>
+
+<button id="logoutBtn">🚪 Logout</button>
+
+</div>
+
+<div class="main">
+
+<!-- DASHBOARD -->
+
+<div id="dash" class="page active">
+
+<div class="card">
+
+<input id="title" placeholder="Expense title">
+
+<input id="amount" type="number" placeholder="Amount">
+
+<select id="category">
+
+<option value="">Select Category</option>
+
+<option>Food</option>
+<option>Travel</option>
+<option>Education</option>
+<option>Entertainment</option>
+<option>Other</option>
+
+</select>
+
+<button class="action" id="addBtn">➕ Add Expense</button>
+
+<button class="small-btn" onclick="exportCSV()">⬇ Export CSV</button>
+
+<button class="small-btn" onclick="clearAll()">🗑 Clear All</button>
+
+<div class="stats">
+
+<div class="stat">
+<h3 id="total">₹0</h3>
+Total
+<select id="totalFilter" onchange="render()" style="margin-top:6px;padding:4px;border-radius:6px;">
+<option value="all">All Time</option>
+<option value="day">Today</option>
+<option value="week">This Week</option>
+<option value="month">This Month</option>
+</select>
+</div>
+
+<div class="stat">
+<h3 id="count">0</h3>
+Records
+</div>
+
+<div class="stat">
+<h3 id="max">₹0</h3>
+Highest
+</div>
+
+<div class="stat">
+<h3 id="remainingBudget">₹0</h3>
+Remaining
+</div>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<div class="charts-container">
+
+<div class="chart-box">
+<h4>24 Hrs History Chart</h4>
+<canvas id="expenseChart"></canvas>
+</div>
+
+<div class="chart-box">
+<h4>Budget Graph</h4>
+<canvas id="budgetChart"></canvas>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- HISTORY -->
+
+<div id="history" class="page">
+
+<div class="card">
+
+<input id="search" placeholder="Search title or category">
+
+<input type="date" id="filterDate">
+
+<table>
+
+<thead>
+<tr>
+<th>Title</th>
+<th>Amount</th>
+<th>Category</th>
+<th>Date</th>
+<th></th>
+</tr>
+</thead>
+
+<tbody id="list"></tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<!-- BUDGET PAGE -->
+
+<div id="budget" class="page">
+
+<div class="card">
+
+<h3>Set Budget</h3>
+
+<input type="number" id="budgetInput" placeholder="Enter budget amount">
+
+<select id="budgetType">
+<option value="day">Daily Budget</option>
+<option value="week">Weekly Budget</option>
+<option value="month">Monthly Budget</option>
+</select>
+
+<button class="action" onclick="saveBudget()">Save Budget</button>
+<button class="action" onclick="resetBudget()" style="background:#ef4444;margin-top:10px;">
+Reset Budget
+</button>
+
+<p style="margin-top:15px">
+Current Budget: ₹<span id="currentBudget">0</span>
+</p>
+
+</div>
+
+</div>
+
+<!-- ABOUT -->
+
+<div id="about" class="page">
+<div class="card">
+
+<h2 style="color:#6366f1">About Expense Tracker</h2>
+
+<p>
+Expense Tracker is a simple and modern web application designed to help users manage and track their daily expenses easily.
+It allows users to record their spending, analyze their expenses using charts, and control their budget effectively.
+</p>
+
+<br>
+
+<h3 style="color:#6366f1">What You Can Do</h3>
+
+<ul style="line-height:1.8">
+<li>Add and manage your daily expenses</li>
+<li>View expense history anytime</li>
+<li>Track spending with visual charts</li>
+<li>Set a budget and monitor remaining balance</li>
+<li>Export your expense data to CSV</li>
+</ul>
+
+<br>
+
+<h3 style="color:#6366f1">Purpose of This App</h3>
+
+<p>
+The main goal of this application is to help people understand their spending habits and manage their money better.
+By tracking expenses regularly, users can improve their financial planning.
+</p>
+
+<br>
+
+<hr>
+
+<p style="text-align:center;font-weight:bold">
+© 2026 Expense Tracker
+</p>
+
+<p style="text-align:center">
+Developed by <b>Md Faizan</b>
+</p>
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+const menu=document.getElementById("menu");
+
+menuBtn.onclick=()=>menu.style.display=
+menu.style.display==="flex"?"none":"flex";
+
+document.querySelectorAll(".menu button[data-page]").forEach(btn=>{
+
+btn.onclick=()=>{
+
+document.querySelectorAll(".page")
+.forEach(p=>p.classList.remove("active"));
+
+document.getElementById(btn.dataset.page)
+.classList.add("active");
+
+menu.style.display="none";
+
+};
+
+});
+
+logoutBtn.onclick=()=>{
+
+localStorage.removeItem("currentUser");
+
+location.href="index.html";
+
+};
+
+let users=JSON.parse(localStorage.getItem("users"))||{};
+
+let user=localStorage.getItem("currentUser");
+
+uname.innerText=user;
+
+if(!users[user]){
+users[user]={expenses:[]};
+}
+
+let data=users[user].expenses;
+
+let budget=localStorage.getItem("budget")||0;
+let expire=localStorage.getItem("budgetExpire");
+
+if(expire && Date.now()>expire){
+localStorage.removeItem("budget");
+localStorage.removeItem("budgetExpire");
+budget=0;
+}
+
+let budgetEl=document.getElementById("currentBudget");
+
+if(budgetEl) budgetEl.innerText=budget;
+
+
+
+addBtn.onclick=()=>{
+
+if(!title.value||!amount.value||!category.value){
+
+alert("Fill all fields");
+
+return;
+
+}
+
+data.push({
+
+title:title.value,
+
+amount:+amount.value,
+
+category:category.value,
+
+date:new Date().toISOString().slice(0,10)
+
+});
+
+let newTotal = data.reduce((s,e)=>s+e.amount,0);
+
+let shown = localStorage.getItem("budgetAlertShown");
+
+if(budget>0 && newTotal>budget && !shown){
+showPopup("⚠ Budget Exceeded!");
+localStorage.setItem("budgetAlertShown","1");
+}
+
+users[user].expenses=data;
+
+localStorage.setItem("users",JSON.stringify(users));
+
+title.value="";
+amount.value="";
+category.value="";
+
+render();
+
+};
+
+function saveBudget(){
+
+let amount=document.getElementById("budgetInput").value;
+let type=document.getElementById("budgetType").value;
+
+let days=1;
+
+if(type==="week") days=7;
+if(type==="month") days=30;
+
+let expire=Date.now()+days*24*60*60*1000;
+
+localStorage.setItem("budget",amount);
+localStorage.setItem("budgetExpire",expire);
+localStorage.removeItem("budgetAlertShown");
+
+/* remaining reset */
+localStorage.setItem("spentAmount",0);
+
+document.getElementById("currentBudget").innerText="₹"+amount;
+
+showPopup("💰 Budget Updated Successfully");
+location.reload();
+
+}
+function del(i){
+
+data.splice(i,1);
+
+users[user].expenses=data;
+
+localStorage.setItem("users",JSON.stringify(users));
+
+render();
+
+}
+
+function exportCSV(){
+
+let csv="Title,Amount,Category,Date\n";
+
+data.forEach(e=>csv+=
+`${e.title},${e.amount},${e.category},${e.date}\n`);
+
+let a=document.createElement("a");
+
+a.href=URL.createObjectURL(
+new Blob([csv],{type:"text/csv"})
+);
+
+a.download="expenses.csv";
+
+a.click();
+
+}
+
+function clearAll(){
+
+if(!confirm("Delete all expenses?")) return;
+
+data=[];
+
+users[user].expenses=[];
+
+localStorage.setItem("users",JSON.stringify(users));
+
+/* reset budget start amount */
+localStorage.removeItem("budgetStartAmount");
+
+render();
+
+}
+
+search.oninput=filter;
+
+filterDate.onchange=filter;
+
+function filter(){
+
+let s=search.value.toLowerCase();
+
+let d=filterDate.value;
+
+list.innerHTML="";
+
+data.filter(e=>
+
+(!s||e.title.toLowerCase().includes(s)||e.category.toLowerCase().includes(s))
+
+&&
+
+(!d||e.date===d)
+
+)
+
+.forEach((e)=>{
+
+let i=data.indexOf(e);
+
+list.innerHTML+=`
+
+<tr>
+
+<td>${e.title}</td>
+
+<td>₹${e.amount}</td>
+
+<td>${e.category}</td>
+
+<td>${e.date}</td>
+
+<td onclick="del(${i})" style="color:red;cursor:pointer">✖</td>
+
+</tr>
+
+`;
+
+});
+
+}
+
+let chart;
+let budgetChart;
+
+function render(){
+
+let filter=document.getElementById("totalFilter")?.value || "all";
+
+let t=0,m=0;
+
+let startAmount = localStorage.getItem("budgetStartAmount") || 0;
+startAmount = Number(startAmount);
+
+let cat={Food:0,Travel:0,Education:0,Entertainment:0,Other:0};
+let today = new Date().toISOString().slice(0,10);
+
+list.innerHTML="";
+let todayDate=new Date();
+let todayStr=todayDate.toISOString().slice(0,10);
+
+let weekStart=new Date();
+weekStart.setHours(0,0,0,0);
+weekStart.setDate(todayDate.getDate()-7);
+
+let monthStart=new Date(todayDate.getFullYear(), todayDate.getMonth(), 1);
+monthStart.setHours(0,0,0,0);
+
+let startDate = localStorage.getItem("budgetStartDate");
+
+data.forEach((e,i)=>{
+
+let d=new Date(e.date+"T00:00:00");
+
+if(filter==="day" && e.date!==todayStr) return;
+if(filter==="week" && d < weekStart) return;
+if(filter==="month" && d < monthStart) return;
+
+
+
+/* ALL TIME ke liye budget reset apply hoga */
+if(filter==="all"){
+if(!startDate || e.date >= startDate){
+t += e.amount;
+m = Math.max(m, e.amount);
+}
+}
+
+/* Day / Week / Month normal calculation */
+else{
+t += e.amount;
+m = Math.max(m, e.amount);
+}
+
+/* chart today */
+if(e.date === today){
+cat[e.category]+=e.amount;
+}
+
+list.innerHTML+=`
+<tr>
+<td>${e.title}</td>
+<td>₹${e.amount}</td>
+<td>${e.category}</td>
+<td>${e.date}</td>
+<td onclick="del(${i})" style="color:red;cursor:pointer">✖</td>
+</tr>
+`;
+
+});
+
+total.innerText="₹"+(t-startAmount);
+
+count.innerText=data.length;
+
+max.innerText="₹"+m;
+
+let remaining=budget-(t-startAmount);
+remainingBudget.innerText="₹"+remaining;
+
+
+if(chart) chart.destroy();
+
+chart=new Chart(expenseChart,{
+
+type:"doughnut",
+
+data:{
+
+labels:Object.keys(cat),
+
+datasets:[{
+
+data:Object.values(cat),
+
+backgroundColor:[
+
+"#6366f1",
+
+"#f59e0b",
+
+"#10b981",
+
+"#ef4444",
+
+"#8b5cf6"
+
+]
+
+}]
+
+}
+
+});
+let used=t;
+let remainingGraph=budget-t;
+
+if(remainingGraph<0) remainingGraph=0;
+
+if(budgetChart) budgetChart.destroy();
+
+budgetChart=new Chart(document.getElementById("budgetChart"),{
+
+type:"bar",
+
+data:{
+labels:["Used","Remaining"],
+datasets:[{
+label:"Budget",
+data:[used,remainingGraph]
+}]
+}
+
+});
+
+}
+
+render();
+
+themeBtn.onclick=()=>{
+
+document.body.classList.toggle("dark");
+
+};
+function resetDaily(){
+let last=localStorage.getItem("lastReset");
+
+let today=new Date().toDateString();
+
+if(last!==today){
+localStorage.setItem("lastReset",today);
+location.reload();
+}
+}
+
+resetDaily();
+
+let visitKey="visit_"+user;
+let welcomeText=document.getElementById("welcomeText");
+
+if(!localStorage.getItem(visitKey)){
+
+welcomeText.innerText="Welcome "+user+" 👋 Your expense journey starts now!";
+
+localStorage.setItem(visitKey,"1");
+
+}else{
+
+welcomeText.innerText="Welcome back "+user+" 👋 Ready to track your expenses again?";
+
+}
+
+setTimeout(()=>{
+document.getElementById("welcomeBox").style.display="none";
+},10000);
+
+function showPopup(msg){
+
+let p=document.getElementById("popupMsg");
+
+p.innerText=msg;
+p.style.display="block";
+
+setTimeout(()=>{
+p.style.display="none";
+},4000);
+
+}
+
+function resetBudget(){
+
+if(!confirm("Reset budget and start new calculation?")) return;
+
+let currentTotal = data.reduce((s,e)=>s+e.amount,0);
+
+localStorage.setItem("budgetStartAmount",currentTotal);
+
+showPopup("🔄 Budget Reset Successfully");
+
+render();
+
+}
+
+</script>
+
+<div class="footer-box">
+© 2026 Expense Tracker <br>
+Developed by Md Faizan
+</div>
+
+
+</body>
+</html>
